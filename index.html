@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ailauncher 1.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0e1117;--panel:#141a23;--line:#1e2633;--txt:#e6eaf2;--dim:#8792a6;--acc:#3b82f6;--ok:#4ade80}
+body{font:13px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);background:#111722}
+.brand{font-weight:700;font-size:16px;letter-spacing:.3px;cursor:pointer;user-select:none}
+.brand b{color:var(--ok)}
+.tag{font-size:11px;color:var(--dim);border:1px solid #263041;border-radius:10px;padding:1px 7px}
+nav{display:flex;gap:2px;margin-left:auto}
+nav button{background:none;border:0;color:var(--dim);padding:6px 11px;border-radius:7px;cursor:pointer;font:inherit}
+nav button.on,nav button:hover{background:#1c2331;color:#fff}
+.body{flex:1;display:flex;min-height:0}
+aside{width:172px;flex:0 0 172px;border-right:1px solid var(--line);background:#0b0f15;padding:10px 8px}
+aside a{display:block;padding:7px 10px;border-radius:7px;color:var(--dim);cursor:pointer;font-size:12.5px}
+aside a.on{background:#1a2130;color:#fff}
+aside a:hover{color:#fff}
+main{flex:1;overflow:auto;padding:16px 18px}
+h2{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+h2 small{font-size:11px;color:#6f7a8d;font-weight:400}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select{background:#0a0e14;border:1px solid #222c3a;color:var(--txt);border-radius:7px;padding:7px 10px;outline:0;font:inherit}
+input:focus,select:focus{border-color:var(--acc)}
+button.p{background:var(--acc);border:0;color:#fff;border-radius:7px;padding:7px 14px;cursor:pointer;font:inherit}
+button.g{background:#1c2331;border:1px solid #2a3444;color:#cfd6e4;border-radius:7px;padding:7px 12px;cursor:pointer;font:inherit}
+button.x{border:0;background:#2a1b1f;color:#f87171;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px}
+button.y{background:#14321f;border:0;color:#4ade80;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid #1a2130;vertical-align:middle}
+th{color:var(--dim);font-weight:500;font-size:11.5px}
+tbody tr:hover td{background:#171d27}
+.pill{font-size:11px;padding:1px 8px;border-radius:9px;background:#1c2331;color:#9aa4b8;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:#fbbf24}.err{color:#f87171}.dim{color:var(--dim)}
+#log{background:#080b10;border:1px solid #1a2130;border-radius:8px;padding:9px;height:140px;overflow:auto;font:11.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:#93a1b5}
+.modal{position:fixed;inset:0;background:rgba(4,6,10,.74);display:flex;align-items:center;justify-content:center;z-index:60}
+.modal .box{width:350px;background:#141a23;border:1px solid #263041;border-radius:12px;padding:18px}
+.modal h3{font-size:14px;margin-bottom:12px}
+.modal label{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+.modal input,.modal select{width:100%}
+.hide{display:none!important}
+.item{background:#111721;border:1px solid #1c2431;border-radius:8px;padding:9px 11px;display:flex;gap:10px;align-items:center}
+.item .t{font-weight:600}
+.item .d{color:var(--dim);font-size:12px}
+.list{display:grid;gap:8px}
+.dev{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dev label{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
+.dev input{width:100%}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stat div{background:#111721;border:1px solid #1c2431;border-radius:9px;padding:11px 13px}
+.stat b{display:block;font-size:19px;margin-bottom:2px}
+.stat span{font-size:11.5px;color:var(--dim)}
+kbd{background:#0a0e14;border:1px solid #222c3a;border-radius:4px;padding:0 4px;font-size:11px}
+#toast{position:fixed;right:18px;bottom:16px;z-index:99;display:grid;gap:8px}
+@media(max-width:760px){aside{display:none}.stat{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" id="brand" title="点标题进入 admin 入口">ai<b>launcher</b></div>
+  <span class="tag">v1.0</span>
+  <span class="tag" id="who">未登录</span>
+  <nav id="nav">
+    <button data-v="home" class="on">首页</button>
+    <button data-v="ver">版本</button>
+    <button data-v="mod">模组</button>
+    <button data-v="multi">联机</button>
+    <button data-v="srv">服务器</button>
+    <button data-v="set">设置</button>
+  </nav>
+</header>
+<div class="body">
+  <aside id="side"></aside>
+  <main id="view"></main>
+</div>
+<div id="toast"></div>
+
+<div class="modal hide" id="mAdmin">
+  <div class="box">
+    <h3>管理员登录</h3>
+    <label>账号</label><input id="aUser" value="admin">
+    <label>密码</label><input id="aPass" type="password" placeholder="admin 密码">
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="g" onclick="ADMINUI.close()">取消</button>
+      <button class="p" onclick="ADMINUI.login()">进入后台</button>
+    </div>
+    <div class="err" id="aMsg" style="margin-top:8px;font-size:12px"></div>
+  </div>
+</div>
+
+<script>
+/*__BRIDGE__*/
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S = { view:"home", st:{}, vers:[], mods:[], svr:[], adminPw:"" };
+
+function api(m, a) {
+  const r = window.__aja(m, a || {});
+  if (r && r.__err) return { err: r.__err };
+  return r;
+}
+
+const UI = {
+  toast(msg, cls) {
+    if (!msg) return;
+    const d = document.createElement("div");
+    d.className = "card " + (cls || "");
+    d.style.cssText = "padding:9px 13px;font-size:12.5px;max-width:340px";
+    d.textContent = msg;
+    $("#toast").appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  },
+  boot() {
+    S.st = api("State") || {};
+    $("#who").textContent = S.st.user ? ("已登录 · " + S.st.user) : "未登录";
+    this.side();
+    this.render();
+  },
+  side() {
+    const items = S.view === "admin"
+      ? [["admin","概览"],["admin","服务器审核"],["admin","账户管理"]]
+      : [["home","总览"],["ver","已安装"],["mod","本地模组"],["multi","我的房间"],["srv","服务器大厅"]];
+    $("#side").innerHTML = items.map(([v,t],i)=>`<a class="${i===0?'on':''}" onclick="UI.go('${v}')">${t}</a>`).join("");
+  },
+  go(v) {
+    S.view = v;
+    document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+    this.side();
+    this.render();
+  },
+  render() {
+    const f = { home: viewHome, ver: viewVer, mod: viewMod, multi: viewMulti, srv: viewSrv, set: viewSet, admin: viewAdmin }[S.view];
+    if (f) f();
+  }
+};
+
+/* ---------- 首页 ---------- */
+function viewHome() {
+  $("#view").innerHTML = `
+    <h2>总览 <small>直连官方源 · 无中转</small></h2>
+    <div class="stat">
+      <div><b id="s1">-</b><span>官方版本</span></div>
+      <div><b id="s2">-</b><span>推荐服务器</span></div>
+      <div><b id="s3">-</b><span>我的房间</span></div>
+      <div><b id="s4">-</b><span>下载源</span></div>
+    </div>
+    <div class="card">
+      <h2>快速开始</h2>
+      <div class="row">
+        <select id="qVer" style="min-width:180px"><option>加载中…</option></select>
+        <input id="qName" placeholder="玩家名" value="${esc(S.st.player || 'Steve')}" style="width:120px">
+        <button class="p" onclick="LAUNCH.go()">下载并启动</button>
+        <button class="g" onclick="UI.go('ver')">选其他版本</button>
+      </div>
+      <div class="dim" style="margin-top:8px;font-size:12px">首次启动自动安装对应 Java（Adoptium 官方，失败切清华镜像）。所有文件直连 Mojang CDN。</div>
+    </div>
+    <div class="card"><h2>运行日志 <button class="x" onclick="LOGS.clear()">清空</button></h2><pre id="log"></pre></div>`;
+  const v = api("Versions");
+  const list = (v && v.list) || [];
+  S.vers = list;
+  $("#qVer").innerHTML = list.slice(0, 80).map(x => `<option value="${esc(x.id)}" data-url="${esc(x.url)}">${esc(x.id)} · ${esc(x.type)}</option>`).join("") || "<option>清单获取失败</option>";
+  $("#s1").textContent = list.length;
+  const s = api("Servers", { q: "", ver: "" });
+  $("#s2").textContent = Array.isArray(s) ? s.length : 0;
+  const r = api("LanList");
+  $("#s3").textContent = Array.isArray(r) ? r.length : 0;
+  $("#s4").textContent = (S.st.mirror === "official" || !S.st.mirror) ? "官方直连" : "官方+镜像";
+  LOGS.tick();
+}
+
+const LAUNCH = {
+  async go() {
+    const o = $("#qVer").selectedOptions[0];
+    if (!o || !o.dataset.url) { UI.toast("版本清单还没加载好", "warn"); return; }
+    const name = ($("#qName") && $("#qName").value) || "Steve";
+    api("SetCfg", { k:"player", v:name });
+    api("SetCfg", { k:"last_ver", v:o.value });
+    UI.toast("开始下载 " + o.value + "，进度看日志");
+    const r = api("Launch", { ver: o.value, url: o.dataset.url });
+    if (r && r.msg) UI.toast(r.msg, "ok");
+    LOGS.tick();
+  }
+};
+
+/* ---------- 版本 ---------- */
+function viewVer() {
+  $("#view").innerHTML = `
+    <h2>版本管理 <small>Mojang 官方清单</small></h2>
+    <div class="card">
+      <div class="row">
+        <input id="vq" placeholder="搜索版本，如 1.20" oninput="VER.filter()" style="width:200px">
+        <select id="vt" onchange="VER.filter()"><option value="">全部</option><option value="release">正式版</option><option value="snapshot">快照</option></select>
+        <span class="dim" id="vc"></span>
+      </div>
+    </div>
+    <div class="card" style="padding:4px 6px">
+      <table><thead><tr><th>版本</th><th>类型</th><th>发布时间</th><th style="width:130px">操作</th></tr></thead>
+      <tbody id="vlist"><tr><td colspan="4" class="dim">加载中…</td></tr></tbody></table>
+    </div>`;
+  if (!S.vers.length) {
+    const v = api("Versions");
+    S.vers = (v && v.list) || [];
+  }
+  VER.filter();
+}
+
+const VER = {
+  filter() {
+    const q = ($("#vq").value || "").toLowerCase(), t = $("#vt").value;
+    const rows = S.vers.filter(v => (!q || v.id.toLowerCase().includes(q)) && (!t || v.type === t)).slice(0, 150);
+    $("#vc").textContent = "共 " + S.vers.length + " 个";
+    $("#vlist").innerHTML = rows.map(v => `
+      <tr><td><b>${esc(v.id)}</b></td><td><span class="pill">${esc(v.type)}</span></td>
+      <td class="dim">${esc(v.time)}</td>
+      <td><button class="p" onclick="VER.go('${esc(v.id)}','${esc(v.url)}')">下载并启动</button></td></tr>`).join("")
+      || `<tr><td colspan="4" class="dim">无匹配</td></tr>`;
+  },
+  go(id, url) {
+    UI.toast("开始处理 " + id);
+    const r = api("Launch", { ver: id, url: url });
+    UI.toast((r && r.msg) || (r && r.err) || "已提交", r && r.err ? "err" : "ok");
+    LOGS.tick();
+  }
+};
+
+/* ---------- 模组 ---------- */
+function viewMod() {
+  $("#view").innerHTML = `
+    <h2>模组下载 <small>直连 Modrinth / CurseForge 官方 API</small></h2>
+    <div class="card">
+      <div class="row">
+        <select id="mSrc"><option value="modrinth">Modrinth（免 key）</option><option value="curseforge">CurseForge（需官方 key）</option></select>
+        <input id="mQ" placeholder="关键词，如 sodium / jei" style="width:200px" onkeydown="if(event.key==='Enter')MOD.search()">
+        <input id="mMc" placeholder="游戏版本" value="${esc(S.st.last || '1.20.1')}" style="width:110px">
+        <select id="mLd"><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="quilt">Quilt</option><option value="neoforge">NeoForge</option></select>
+        <button class="p" onclick="MOD.search()">搜索</button>
+      </div>
+      <div class="dim" style="margin-top:8px;font-size:12px">只连接 api.modrinth.com / api.curseforge.com；文件同样直连官方 CDN。</div>
+    </div>
+    <div class="card" style="padding:6px"><div class="list" id="mList"><div class="dim" style="padding:10px">输入关键词开始搜索</div></div></div>`;
+}
+
+const MOD = {
+  search() {
+    const q = $("#mQ").value.trim();
+    if (!q) { UI.toast("请输入关键词", "warn"); return; }
+    $("#mList").innerHTML = `<div class="dim" style="padding:10px">搜索中…</div>`;
+    const mc = $("#mMc").value.trim(), ld = $("#mLd").value;
+    const r = api("Search", { src: $("#mSrc").value, q, mc, loader: ld });
+    if (!r || r.err) { $("#mList").innerHTML = `<div class="err" style="padding:10px">${esc((r && r.err) || "搜索失败")}</div>`; return; }
+    S.mods = (r.list || []).map(m => ({ m, mc, ld }));
+    if (!S.mods.length) { $("#mList").innerHTML = `<div class="dim" style="padding:10px">没有结果</div>`; return; }
+    $("#mList").innerHTML = S.mods.map((x, i) => `
+      <div class="item">
+        <div style="flex:1">
+          <div class="t">${esc(x.m.name)} <span class="pill">${esc(x.m.src)}</span></div>
+          <div class="d">${esc(x.m.desc || "")}</div>
+          <div class="d">作者 ${esc(x.m.author || "-")} · ${esc(x.m.why || "")}</div>
+        </div>
+        <button class="p" onclick="MOD.install(${i})">安装</button>
+      </div>`).join("");
+  },
+  install(i) {
+    const x = S.mods[i];
+    const r = api("InstallMod", { src: x.m.src, id: x.m.id, mc: x.mc, loader: x.ld });
+    if (r && r.ok) UI.toast("已安装到 " + r.path, "ok");
+    else UI.toast("失败：" + ((r && r.err) || "未知"), "err");
+  }
+};
+
+/* ---------- 联机 ---------- */
+function viewMulti() {
+  const rooms = api("LanList") || [];
+  $("#view").innerHTML = `
+    <h2>联机 <small>点对点直连，不经过中转服务器</small></h2>
+    <div class="card">
+      <h2>开一间房</h2>
+      <div class="row">
+        <input id="rName" placeholder="房间名" value="我的世界" style="width:140px">
+        <input id="rPort" placeholder="对外端口" value="25565" style="width:100px">
+        <input id="rMc" placeholder="本机局域网端口" value="25566" style="width:150px">
+        <button class="p" onclick="MULTI.host()">开房</button>
+      </div>
+      <div class="dim" style="margin-top:8px;font-size:12px">进单人世界 → <kbd>Esc</kbd> → 对局域网开放 → 端口填 25566 → 回来开房，把地址发给好友。</div>
+    </div>
+    <div class="card">
+      <h2>加入房间</h2>
+      <div class="row">
+        <input id="jAddr" placeholder="房主地址 IP:端口" style="width:220px">
+        <input id="jCode" placeholder="或房间码" style="width:130px">
+        <button class="p" onclick="MULTI.join()">连接</button>
+      </div>
+    </div>
+    <div class="card"><h2>我的房间</h2><div class="list">${rooms.length ? rooms.map(r => `
+      <div class="item"><div style="flex:1"><div class="t">${esc(r.name || "房间")} <span class="pill">${esc(r.code)}</span></div>
+      <div class="d">${esc(r.addr)} · 本机端口 ${esc(r.mc)}</div></div>
+      <button class="g" onclick="MULTI.copy('${esc(r.addr)}')">复制地址</button></div>`).join("") : `<div class="dim">暂无</div>`}</div></div>`;
+}
+
+const MULTI = {
+  host() {
+    const r = api("LanHost", { name: $("#rName").value, port: $("#rPort").value, mc: $("#rMc").value });
+    if (r && r.err) { UI.toast(r.err, "err"); return; }
+    UI.toast("房间已开：" + r.addr, "ok");
+    viewMulti();
+  },
+  join() {
+    const r = api("LanJoin", { addr: $("#jAddr").value.trim(), code: $("#jCode").value.trim() });
+    if (r && r.err) UI.toast(r.err, "err");
+    else UI.toast("连接成功：" + r.addr, "ok");
+  },
+  copy(t) { navigator.clipboard && navigator.clipboard.writeText(t); UI.toast("已复制 " + t); }
+};
+
+/* ---------- 服务器 ---------- */
+function viewSrv() {
+  $("#view").innerHTML = `
+    <h2>服务器大厅 <small>推荐 + 玩家发布（需 admin 审核）</small></h2>
+    <div class="card">
+      <div class="row">
+        <input id="sq" placeholder="搜索服务器" style="width:200px" oninput="SRV.load()">
+        <button class="g" onclick="SRV.dlg()">发布我的服务器</button>
+        <span class="dim" id="sc"></span>
+      </div>
+    </div>
+    <div class="card" style="padding:6px">
+      <table><thead><tr><th>服务器</th><th>版本</th><th>上限</th><th>延迟</th><th style="width:100px">操作</th></tr></thead>
+      <tbody id="slist"><tr><td colspan="5" class="dim">加载中，正在测延迟…</td></tr></tbody></table>
+    </div>
+    <div class="card hide" id="pubBox">
+      <h2>发布服务器</h2>
+      <div class="dev">
+        <div><label>名称</label><input id="pName" placeholder="服务器名"></div>
+        <div><label>地址</label><input id="pHost" placeholder="play.example.com"></div>
+        <div><label>端口</label><input id="pPort" value="25565"></div>
+        <div><label>支持版本</label><input id="pVer" placeholder="1.20+"></div>
+        <div style="grid-column:1/-1"><label>简介</label><input id="pDesc" placeholder="玩法、开服时间、联系方式"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="p" onclick="SRV.pub()">提交审核</button>
+      <span class="dim" style="font-size:12px">提交后进入待审状态，admin 通过才会在大厅展示</span></div>
+    </div>`;
+  SRV.load();
+}
+
+const SRV = {
+  load() {
+    const q = ($("#sq") && $("#sq").value) || "";
+    const r = api("Servers", { q, ver: "" });
+    const list = Array.isArray(r) ? r : [];
+    S.svr = list;
+    $("#sc").textContent = "共 " + list.length + " 个";
+    $("#slist").innerHTML = list.map(s => `
+      <tr><td><b>${esc(s.name)}</b><div class="dim" style="font-size:11.5px">${esc(s.desc || "")}</div>
+        <div class="dim" style="font-size:11px">${esc(s.host)}:${esc(s.port)}</div></td>
+      <td>${esc(s.ver || "-")}</td><td>${esc(s.max || "-")}</td>
+      <td class="${s.ping > 0 ? (s.ping < 150 ? "ok" : "warn") : "err"}">${s.ping > 0 ? s.ping + " ms" : "超时"}</td>
+      <td><button class="g" onclick="SRV.copy('${esc(s.host)}:${esc(s.port)}')">复制</button></td></tr>`).join("")
+      || `<tr><td colspan="5" class="dim">没有结果</td></tr>`;
+  },
+  copy(t) { navigator.clipboard && navigator.clipboard.writeText(t); UI.toast("已复制 " + t); },
+  dlg() { $("#pubBox").classList.remove("hide"); },
+  pub() {
+    const r = api("Publish", { name: $("#pName").value, host: $("#pHost").value, port: $("#pPort").value, desc: $("#pDesc").value, ver: $("#pVer").value });
+    if (r && r.err) UI.toast(r.err, "err");
+    else { UI.toast(r.msg || "已提交", "ok"); $("#pubBox").classList.add("hide"); }
+  }
+};
+
+/* ---------- 设置 ---------- */
+function viewSet() {
+  const mirs = api("Mirrors") || [];
+  $("#view").innerHTML = `
+    <h2>设置</h2>
+    <div class="card">
+      <h2>下载源 <small>官方优先，镜像仅作后备</small></h2>
+      <div class="row">
+        <select id="cMir">${mirs.map(m => `<option value="${esc(m.id)}" ${((S.st.mirror||"official")===m.id)?"selected":""}>${esc(m.name)}</option>`).join("")}</select>
+        <button class="p" onclick="SET.save('mirror','#cMir')">保存</button>
+      </div>
+      <div class="dim" style="margin-top:8px;font-size:12px">${mirs.map(m => "· " + esc(m.note)).join("<br>")}</div>
+    </div>
+    <div class="card">
+      <h2>游戏</h2>
+      <div class="dev">
+        <div><label>玩家名</label><input id="cName" value="${esc(S.st.player || 'Steve')}"></div>
+        <div><label>内存（MB）</label><input id="cMem" value="${esc(S.st.mem || 2048)}"></div>
+        <div><label>本机局域网端口</label><input id="cPort" value="25566"></div>
+        <div><label>CurseForge API Key</label><input id="cCf" placeholder="选填，console.curseforge.com"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="p" onclick="SET.saveAll()">全部保存</button></div>
+    </div>
+    <div class="card">
+      <h2>数据目录</h2>
+      <div class="item"><div style="flex:1" class="dim">${esc(S.st.home || "")}</div>
+      <button class="g" onclick="api('OpenHome');UI.toast('已打开')">打开</button></div>
+      <div class="dim" style="margin-top:6px;font-size:12px">版本、模组、Java、日志都在这里，可整体备份。</div>
+    </div>
+    <div class="card"><h2>运行日志</h2><pre id="log"></pre></div>`;
+  LOGS.tick();
+}
+
+const SET = {
+  save(k, sel) { api("SetCfg", { k, v: $(sel).value }); S.st = api("State") || S.st; UI.toast("已保存", "ok"); },
+  saveAll() {
+    api("SetCfg", { k:"player", v:$("#cName").value });
+    api("SetCfg", { k:"mem_mb", v:$("#cMem").value });
+    api("SetCfg", { k:"mc_port", v:$("#cPort").value });
+    api("SetCfg", { k:"cf_key", v:$("#cCf").value });
+    S.st = api("State") || S.st;
+    UI.toast("设置已保存", "ok");
+  }
+};
+
+/* ---------- 日志 ---------- */
+const LOGS = {
+  timer: null,
+  tick() {
+    clearInterval(this.timer);
+    const pull = () => {
+      const el = $("#log");
+      if (!el) { clearInterval(this.timer); return; }
+      const r = window.__aja("Log");
+      el.textContent = typeof r === "string" ? r : "";
+      el.scrollTop = el.scrollHeight;
+    };
+    pull();
+    this.timer = setInterval(pull, 2200);
+  },
+  clear() { api("ClearLog"); LOGS.tick(); }
+};
+
+/* ---------- ADMIN ---------- */
+const ADMINUI = {
+  open() { $("#mAdmin").classList.remove("hide"); $("#aPass").focus(); },
+  close() { $("#mAdmin").classList.add("hide"); $("#aMsg").textContent = ""; },
+  login() {
+    const u = $("#aUser").value, p = $("#aPass").value;
+    const r = api("Admin", { user:u, pass:p, act:"login" });
+    if (r && r.ok) {
+      S.adminPw = p; $("#aPass").value = "";
+      this.close(); UI.go("admin"); S.st = api("State") || S.st;
+      $("#who").textContent = "已登录 · admin";
+      UI.toast(r.msg || "已进入后台", "ok");
+    } else {
+      $("#aMsg").textContent = (r && r.err) || "登录失败";
+    }
+  },
+  call(act, id, v) {
+    return api("Admin", { user:"admin", pass:S.adminPw, act, id: id || "", v: v || "" });
+  }
+};
+
+function viewAdmin() {
+  $("#view").innerHTML = `
+    <h2>管理后台 <small>admin</small></h2>
+    <div class="stat">
+      <div><b id="k1">-</b><span>账户数</span></div>
+      <div><b id="k2">-</b><span>待审服务器</span></div>
+      <div><b id="k3">-</b><span>运行时长</span></div>
+      <div><b id="k4">1.0</b><span>版本</span></div>
+    </div>
+    <div class="card">
+      <h2>服务器审核 <small>玩家发布必须在这里通过</small></h2>
+      <table><thead><tr><th>名称 / 地址</th><th>提交人</th><th>状态</th><th style="width:170px">操作</th></tr></thead>
+      <tbody id="pList"><tr><td colspan="4" class="dim">加载中…</td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h2>账户管理</h2>
+      <div class="row" style="margin-bottom:10px">
+        <input id="uName" placeholder="新用户名" style="width:150px">
+        <input id="uPass" placeholder="密码" style="width:150px">
+        <button class="p" onclick="ADMINUI.addUser()">添加</button>
+      </div>
+      <table><thead><tr><th>账户</th><th>角色</th><th style="width:80px">操作</th></tr></thead><tbody id="uList"></tbody></table>
+    </div>
+    <div class="card"><h2>日志</h2><pre id="log"></pre></div>`;
+  const st = ADMINUI.call("stats");
+  if (st) { $("#k1").textContent = st.users; $("#k2").textContent = st.servers; $("#k3").textContent = st.uptime; }
+  ADMINUI.pending();
+  ADMINUI.users();
+  LOGS.tick();
+}
+
+ADMINUI.pending = function () {
+  const r = ADMINUI.call("pending");
+  const all = (r && r.list) || [];
+  $("#pList").innerHTML = all.map(s => `
+    <tr><td><b>${esc(s.name)}</b><div class="dim" style="font-size:11.5px">${esc(s.host)}:${esc(s.port)} · ${esc(s.desc||"")}</div></td>
+    <td>${esc(s.by || "-")}</td>
+    <td><span class="pill ${s.status==='pending'?'warn':s.status==='approved'?'ok':'err'}">${esc(s.status)}</span></td>
+    <td><button class="y" onclick="ADMINUI.mod('${esc(s.id)}','approve')">通过</button>
+        <button class="x" onclick="ADMINUI.mod('${esc(s.id)}','reject')">拒绝</button></td></tr>`).join("")
+    || `<tr><td colspan="4" class="dim">暂无玩家提交</td></tr>`;
+};
+
+ADMINUI.mod = function (id, act) { ADMINUI.call("moderate", id, act); ADMINUI.pending(); UI.toast("已处理", "ok"); };
+
+ADMINUI.users = function () {
+  const r = ADMINUI.call("users");
+  const all = (r && r.list) || [];
+  $("#uList").innerHTML = all.map(u => `
+    <tr><td>${esc(u.name)}</td><td><span class="pill">${esc(u.role)}</span></td>
+    <td>${u.role === "admin" ? "" : `<button class="x" onclick="ADMINUI.del('${esc(u.name)}')">删除</button>`}</td></tr>`).join("");
+};
+
+ADMINUI.addUser = function () {
+  const r = ADMINUI.call("adduser", $("#uName").value, $("#uPass").value);
+  UI.toast(r && r.ok ? "已添加" : (r && r.err) || "失败", r && r.ok ? "ok" : "err");
+  ADMINUI.users();
+};
+
+ADMINUI.del = function (n) { ADMINUI.call("deluser", n); ADMINUI.users(); };
+
+/* ---------- 启动 ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  $("#brand").onclick = () => ADMINUI.open();
+  document.querySelectorAll("#nav button").forEach(b => b.onclick = () => UI.go(b.dataset.v));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") ADMINUI.close(); });
+  UI.boot();
+});
+</script>
+</body>
+</html>
