@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1117">
+<title>ailauncher 1.1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0e1117;--panel:#141a23;--line:#1e2633;--txt:#e6eaf2;--dim:#8792a6;--acc:#3b82f6;--ok:#4ade80;--warn:#fbbf24;--err:#f87171}
+body{font:14px/1.6 "HarmonyOS Sans","Noto Sans SC",system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+header{padding:calc(12px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(14,17,23,.94);backdrop-filter:blur(10px);z-index:20}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#3b82f6,#22c55e);display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.brand{font-weight:700;font-size:16px}
+.brand b{color:var(--ok)}
+.tag{font-size:10.5px;color:var(--dim);border:1px solid #263041;border-radius:9px;padding:0 7px}
+.hd{margin-left:auto;display:flex;gap:6px;align-items:center}
+main{padding:12px 14px 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:11px}
+h2{font-size:13.5px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+h2 small{font-size:11px;color:#6f7a8d;font-weight:400;margin-left:auto}
+input,select{width:100%;background:#0a0e14;border:1px solid #222c3a;color:var(--txt);border-radius:10px;padding:11px 12px;font:inherit;outline:0}
+input:focus,select:focus{border-color:var(--acc)}
+button{font:inherit;border:0;cursor:pointer;border-radius:11px;padding:12px 14px;transition:transform .08s}
+button:active{transform:scale(.975)}
+.p{background:var(--acc);color:#fff;font-weight:600;width:100%}
+.p:disabled{background:#2a3444;color:#7b8798}
+.g{background:#1c2331;border:1px solid #2a3444;color:#cfd6e4}
+.x{background:#2a1b1f;color:var(--err);padding:7px 11px;font-size:12.5px}
+.y{background:#14321f;color:var(--ok);padding:7px 11px;font-size:12.5px}
+.o{background:transparent;border:1px solid #2a3444;color:var(--dim);border-radius:9px;padding:5px 10px;font-size:12px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:0 0 auto}
+.row>.fx{flex:1 1 auto;min-width:0}
+.dim{color:var(--dim)}
+.sm{font-size:11.5px}
+.pill{font-size:10.5px;padding:1px 8px;border-radius:9px;background:#1c2331;color:#9aa4b8;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+.big{display:flex;align-items:center;gap:12px;padding:13px;border-radius:13px;background:#111721;border:1px solid #1c2431;margin-bottom:10px}
+.big .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:#1a2433}
+.big .t{font-weight:600;font-size:13.5px}
+.big .d{font-size:11.5px;color:var(--dim);word-break:break-all}
+.list{display:grid;gap:9px}
+.item{display:flex;gap:11px;align-items:center;background:#111721;border:1px solid #1c2431;border-radius:12px;padding:11px 12px}
+.item .t{font-weight:600;font-size:13px}
+.item .d{font-size:11.5px;color:var(--dim);line-height:1.45}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:11px}
+.stat div{background:#111721;border:1px solid #1c2431;border-radius:12px;padding:11px 12px}
+.stat b{display:block;font-size:18px;line-height:1.25}
+.stat span{font-size:10.5px;color:var(--dim)}
+#log{background:#080b10;border:1px solid #1a2130;border-radius:10px;padding:9px;height:132px;overflow:auto;font:11px/1.55 ui-monospace,monospace;white-space:pre-wrap;color:#93a1b5}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(11,15,21,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(12px);z-index:30}
+nav button{background:none;color:var(--dim);font-size:11px;display:grid;gap:2px;padding:5px 0;border-radius:9px}
+nav button i{font-size:17px;font-style:normal;line-height:1}
+nav button.on{color:var(--acc)}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:99;display:grid;gap:7px;pointer-events:none}
+#toast div{background:#1b2330;border:1px solid #2a3444;border-radius:11px;padding:10px 13px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:flex-end}
+.sheet .box{width:100%;max-height:78vh;overflow:auto;background:#121821;border-radius:18px 18px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));border-top:1px solid #263041}
+.hide{display:none!important}
+.vrow{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #1a2130}
+.vrow:last-child{border-bottom:0}
+.vrow .n{flex:1;font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ai</div>
+  <div class="brand">ai<b>launcher</b></div>
+  <span class="tag" id="who">未登录</span>
+  <div class="hd">
+    <span class="tag" id="pjTag">检测中</span>
+    <button class="o" onclick="ADMINUI.open()">admin</button>
+  </div>
+</header>
+<main id="view"></main>
+<nav id="nav">
+  <button data-v="home" class="on"><i>▶</i>启动</button>
+  <button data-v="ver"><i>▤</i>版本</button>
+  <button data-v="mod"><i>✚</i>模组</button>
+  <button data-v="srv"><i>◎</i>服务器</button>
+</nav>
+<div id="toast"></div>
+
+<div class="sheet hide" id="sheet"><div class="box" id="sheetBox"></div></div>
+
+<script>
+/*__BRIDGE__*/
+</script>
+<script>
+const $ = s => document.querySelector(s);
+(function(){ try { setInterval(function(){ try { fetch("/rpc",{method:"POST",body:'{"m":"Ping","a":{}}'}); } catch(e){} }, 3000); } catch(e){} })();
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S = { view:"home", st:{}, pj:{}, vers:[], mods:[], adminPw:"" };
+
+const api = (m, a) => { const r = window.__aja(m, a || {}); return r || {}; };
+
+const UI = {
+  toast(msg, cls) {
+    if (!msg) return;
+    const d = document.createElement("div");
+    if (cls === "err") d.style.borderColor = "#4a2027";
+    if (cls === "ok") d.style.borderColor = "#1f4a33";
+    d.textContent = msg;
+    $("#toast").appendChild(d);
+    setTimeout(() => d.remove(), 3200);
+  },
+  boot() {
+    S.st = api("State");
+    S.pj = api("MobInfo");
+    $("#who").textContent = S.st.user ? S.st.user : "未登录";
+    const t = $("#pjTag");
+    if (S.pj.err) { t.textContent = "Pojav ?"; t.className = "tag warn"; }
+    else if (S.pj.installed) { t.textContent = "Pojav 就绪"; t.className = "tag ok"; t.style.borderColor = "#1f4a33"; }
+    else { t.textContent = "未装 Pojav"; t.className = "tag warn"; }
+    this.go("home");
+  },
+  go(v) {
+    S.view = v;
+    document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+    ({ home: viewHome, ver: viewVer, mod: viewMod, srv: viewSrv }[v] || viewHome)();
+  },
+  sheet(html) { $("#sheetBox").innerHTML = html; $("#sheet").classList.remove("hide"); },
+  close() { $("#sheet").classList.add("hide"); }
+};
+
+/* ---------- 启动页 ---------- */
+function viewHome() {
+  const inst = !!(S.pj.installed);
+  const last = S.st.last || "";
+  $("#view").innerHTML = `
+    <div class="card">
+      <h2>启动 Minecraft <small>由 Pojav 运行</small></h2>
+      <div class="big">
+        <div class="ico">${inst ? "🟢" : "⚠️"}</div>
+        <div style="flex:1;min-width:0">
+          <div class="t">${inst ? "PojavLauncher 已安装" : "尚未安装 PojavLauncher"}</div>
+          <div class="d">${inst ? esc(S.pj.dir || "") : "手机端需要 Pojav 提供 Java 与渲染后端"}</div>
+        </div>
+      </div>
+      ${inst ? `
+        <div style="margin-bottom:9px">
+          <div class="sm dim" style="margin-bottom:5px">游戏版本</div>
+          <select id="qVer"><option value="">加载版本清单…</option></select>
+        </div>
+        <button class="p" id="btnGo" onclick="GO.run()">在 Pojav 中启动</button>
+        <div class="sm dim" style="margin-top:9px">会把版本写进 Pojav 的 launcher_profiles.json，然后打开 Pojav，在它的界面上点 Play。</div>
+      ` : `
+        <button class="p" onclick="GO.getPojav()">前往安装 PojavLauncher</button>
+        <button class="g" style="width:100%;margin-top:8px" onclick="GO.recheck()">我已装好，重新检测</button>
+        <div class="sm dim" style="margin-top:9px">装好 Pojav 后回来点重新检测即可。ailauncher 负责版本、模组、服务器；Pojav 负责跑游戏。</div>
+      `}
+    </div>
+
+    <div class="stat">
+      <div><b id="s1">-</b><span>官方版本</span></div>
+      <div><b id="s2">-</b><span>服务器</span></div>
+      <div><b>${esc(last || "—")}</b><span>上次版本</span></div>
+    </div>
+
+    <div class="card"><h2>运行日志 <button class="o" onclick="LOGS.clear()">清空</button></h2><pre id="log"></pre></div>`;
+
+  const v = api("Versions");
+  const list = v.list || [];
+  S.vers = list;
+  const sel = $("#qVer");
+  if (sel) {
+    const preselect = last || (list[0] && list[0].id) || "";
+    sel.innerHTML = list.slice(0, 120).map(x =>
+      `<option value="${esc(x.id)}" data-url="${esc(x.url)}" ${x.id === preselect ? "selected" : ""}>${esc(x.id)} · ${esc(x.type)}</option>`
+    ).join("") || `<option value="">清单获取失败</option>`;
+  }
+  $("#s1").textContent = list.length;
+  const s = api("Servers", { q: "", ver: "" });
+  $("#s2").textContent = Array.isArray(s) ? s.length : 0;
+  LOGS.tick();
+}
+
+const GO = {
+  run() {
+    const o = $("#qVer").selectedOptions[0];
+    const ver = o && o.value;
+    if (!ver) { UI.toast("版本清单还没加载好", "warn"); return; }
+    $("#btnGo").disabled = true;
+    $("#btnGo").textContent = "处理中…";
+    // 先在后台补齐版本文件（Pojav 可直接复用），再切版本开界面
+    if (o.dataset.url) api("Install", { ver, url: o.dataset.url });
+    const r = api("MobLaunch", { ver });
+    $("#btnGo").disabled = false;
+    $("#btnGo").textContent = "在 Pojav 中启动";
+    if (r.err) { UI.toast(r.err, "err"); return; }
+    UI.toast(r.msg || "已打开 Pojav", "ok");
+    S.st.last = ver;
+    LOGS.tick();
+  },
+  getPojav() {
+    const u = S.pj.page || "https://github.com/PojavLauncherTeam/PojavLauncher/releases";
+    const r = api("OpenURL", { url: u });
+    if (r.err) UI.toast(r.err, "err");
+  },
+  recheck() { S.pj = api("MobInfo"); UI.boot(); }
+};
+
+/* ---------- 版本 ---------- */
+function viewVer() {
+  $("#view").innerHTML = `
+    <div class="card">
+      <h2>版本 <small>Mojang 官方清单</small></h2>
+      <div class="row"><input id="vq" class="fx" placeholder="搜索，如 1.20" oninput="VER.filter()">
+      <button class="g" onclick="VER.filter()">筛选</button></div>
+    </div>
+    <div class="card" style="padding:4px 12px"><div id="vlist"><div class="dim sm">加载中…</div></div></div>`;
+  if (!S.vers.length) S.vers = (api("Versions").list) || [];
+  VER.filter();
+}
+
+const VER = {
+  filter() {
+    const q = ($("#vq").value || "").toLowerCase();
+    const rows = S.vers.filter(v => !q || v.id.toLowerCase().includes(q)).slice(0, 60);
+    $("#vlist").innerHTML = rows.map(v => `
+      <div class="vrow">
+        <div class="n"><b>${esc(v.id)}</b> <span class="pill">${esc(v.type)}</span>
+          <div class="sm dim">${esc(v.time)}</div></div>
+        <button class="o" onclick="VER.act('${esc(v.id)}')">启动</button>
+      </div>`).join("") || `<div class="dim sm" style="padding:10px">无匹配</div>`;
+  },
+  act(id) {
+    const r = api("MobLaunch", { ver: id });
+    if (r.err) { UI.toast(r.err, "err"); return; }
+    UI.toast(r.msg || "已切换到 " + id, "ok");
+  }
+};
+
+/* ---------- 模组 ---------- */
+function viewMod() {
+  $("#view").innerHTML = `
+    <div class="card">
+      <h2>模组 <small>直连 Modrinth</small></h2>
+      <input id="mQ" placeholder="关键词，如 sodium / jei" style="margin-bottom:8px">
+      <div class="row" style="margin-bottom:8px">
+        <input id="mMc" class="fx" placeholder="游戏版本" value="${esc(S.st.last || '1.20.1')}">
+        <select id="mLd" style="width:110px"><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="quilt">Quilt</option><option value="neoforge">NeoForge</option></select>
+      </div>
+      <button class="p" onclick="MOD.search()">搜索</button>
+      <div class="sm dim" style="margin-top:8px">下载后写入 Pojav 的 .minecraft/mods，进游戏即生效（需对应加载器）。</div>
+    </div>
+    <div class="card" style="padding:10px"><div class="list" id="mList"><div class="dim sm">输入关键词开始搜索</div></div></div>`;
+}
+
+const MOD = {
+  search() {
+    const q = $("#mQ").value.trim();
+    if (!q) { UI.toast("请输入关键词", "warn"); return; }
+    $("#mList").innerHTML = `<div class="dim sm">搜索中…</div>`;
+    const mc = $("#mMc").value.trim(), ld = $("#mLd").value;
+    const r = api("Search", { src: "modrinth", q, mc, loader: ld });
+    if (r.err) { $("#mList").innerHTML = `<div class="err sm">${esc(r.err)}</div>`; return; }
+    S.mods = (r.list || []).map(m => ({ m, mc, ld }));
+    if (!S.mods.length) { $("#mList").innerHTML = `<div class="dim sm">没有结果</div>`; return; }
+    $("#mList").innerHTML = S.mods.map((x, i) => `
+      <div class="item">
+        <div style="flex:1;min-width:0">
+          <div class="t">${esc(x.m.name)}</div>
+          <div class="d">${esc(x.m.desc || "")}</div>
+          <div class="d">${esc(x.m.author || "")}</div>
+        </div>
+        <button class="g" onclick="MOD.install(${i})">装</button>
+      </div>`).join("");
+  },
+  install(i) {
+    const x = S.mods[i];
+    const r = api("InstallMod", { src: x.m.src, id: x.m.id, mc: x.mc, loader: x.ld });
+    if (r.ok) UI.toast("已安装", "ok"); else UI.toast("失败：" + (r.err || "未知"), "err");
+  }
+};
+
+/* ---------- 服务器 ---------- */
+function viewSrv() {
+  $("#view").innerHTML = `
+    <div class="card"><h2>服务器大厅 <small>玩家发布需 admin 审核</small></h2>
+      <input id="sq" placeholder="搜索服务器" oninput="SRV.load()">
+    </div>
+    <div class="card" style="padding:10px"><div class="list" id="slist"><div class="dim sm">加载中，正在测延迟…</div></div></div>
+    <div class="card"><h2>发布我的服务器</h2>
+      <input id="pName" placeholder="名称" style="margin-bottom:7px">
+      <div class="row" style="margin-bottom:7px"><input id="pHost" class="fx" placeholder="地址 play.example.com"><input id="pPort" value="25565" style="width:84px"></div>
+      <input id="pVer" placeholder="支持版本，如 1.20+" style="margin-bottom:7px">
+      <input id="pDesc" placeholder="简介" style="margin-bottom:9px">
+      <button class="p" onclick="SRV.pub()">提交审核</button>
+    </div>`;
+  SRV.load();
+}
+
+const SRV = {
+  load() {
+    const r = api("Servers", { q: ($("#sq") || {}).value || "", ver: "" });
+    const list = Array.isArray(r) ? r : [];
+    $("#slist").innerHTML = list.map(s => `
+      <div class="item">
+        <div style="flex:1;min-width:0">
+          <div class="t">${esc(s.name)}</div>
+          <div class="d">${esc(s.host)}:${esc(s.port)} · ${esc(s.ver || "-")}</div>
+          <div class="d">${esc(s.desc || "")}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="sm ${s.ping > 0 ? (s.ping < 150 ? "ok" : "warn") : "err"}">${s.ping > 0 ? s.ping + "ms" : "超时"}</div>
+          <button class="o" style="margin-top:6px" onclick="SRV.copy('${esc(s.host)}:${esc(s.port)}')">复制</button>
+        </div>
+      </div>`).join("") || `<div class="dim sm">没有结果</div>`;
+  },
+  copy(t) {
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+    UI.toast("已复制 " + t);
+  },
+  pub() {
+    const r = api("Publish", { name: $("#pName").value, host: $("#pHost").value, port: $("#pPort").value, desc: $("#pDesc").value, ver: $("#pVer").value });
+    if (r.err) UI.toast(r.err, "err"); else UI.toast(r.msg || "已提交审核", "ok");
+  }
+};
+
+/* ---------- 日志 ---------- */
+const LOGS = {
+  timer: null,
+  tick() {
+    clearInterval(this.timer);
+    const pull = () => {
+      const el = $("#log");
+      if (!el) { clearInterval(this.timer); return; }
+      const r = window.__aja("Log");
+      el.textContent = typeof r === "string" ? r : "";
+      el.scrollTop = el.scrollHeight;
+    };
+    pull();
+    this.timer = setInterval(pull, 2500);
+  },
+  clear() { api("ClearLog"); this.tick(); }
+};
+
+/* ---------- admin ---------- */
+const ADMINUI = {
+  open() {
+    UI.sheet(`
+      <h2>管理员登录</h2>
+      <input id="aUser" value="admin" style="margin-bottom:8px">
+      <input id="aPass" type="password" placeholder="密码" style="margin-bottom:11px">
+      <div class="row"><button class="g fx" onclick="UI.close()">取消</button>
+      <button class="p fx" onclick="ADMINUI.login()">进入</button></div>`);
+  },
+  login() {
+    const r = api("Admin", { user: $("#aUser").value, pass: $("#aPass").value, act: "login" });
+    if (!r.ok) { UI.toast(r.err || "登录失败", "err"); return; }
+    S.adminPw = $("#aPass").value;
+    UI.close();
+    S.st = api("State");
+    $("#who").textContent = "admin";
+    UI.toast(r.msg || "已进入后台", "ok");
+    ADMINUI.panel();
+  },
+  call(act, id, v) { return api("Admin", { user: "admin", pass: S.adminPw, act, id: id || "", v: v || "" }); },
+  panel() {
+    const st = ADMINUI.call("stats") || {};
+    const p = ADMINUI.call("pending") || {};
+    const rows = (p.list || []).map(s => `
+      <div class="item">
+        <div style="flex:1;min-width:0"><div class="t">${esc(s.name)}</div>
+          <div class="d">${esc(s.host)}:${esc(s.port)} · ${esc(s.status)}</div></div>
+        <button class="y" onclick="ADMINUI.mod('${esc(s.id)}','approve')">通过</button>
+        <button class="x" onclick="ADMINUI.mod('${esc(s.id)}','reject')">拒绝</button>
+      </div>`).join("") || `<div class="dim sm">暂无待审</div>`;
+    UI.sheet(`
+      <h2>管理后台 <small>admin</small></h2>
+      <div class="stat" style="margin-bottom:11px">
+        <div><b>${st.users == null ? "-" : esc(st.users)}</b><span>账户</span></div>
+        <div><b>${st.servers == null ? "-" : esc(st.servers)}</b><span>待审</span></div>
+        <div><b style="font-size:13px">${esc(st.uptime || "-")}</b><span>运行时长</span></div>
+      </div>
+      <h2 style="margin:14px 0 9px">服务器审核</h2>
+      <div class="list">${rows}</div>
+      <button class="g" style="width:100%;margin-top:14px" onclick="UI.close()">关闭</button>`);
+  },
+  mod(id, act) { ADMINUI.call("moderate", id, act); UI.toast("已处理", "ok"); ADMINUI.panel(); }
+};
+
+/* ---------- 启动 ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("#nav button").forEach(b => b.onclick = () => UI.go(b.dataset.v));
+  $("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") UI.close(); });
+  UI.boot();
+});
+</script>
+</body>
+</html>
