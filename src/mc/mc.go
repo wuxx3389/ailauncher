@@ -19,6 +19,7 @@ import (
 const (
 	metaURL     = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 	metaURLB    = "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
+	metaURLC    = "https://bmclapi2.bangbang93.com/mc/game/version_manifest_v2.json" // 中国大陆镜像
 	resourceURL = "https://resources.download.minecraft.net/"
 	mrAPI       = "https://api.modrinth.com/v2/"
 	cfAPI       = "https://api.curseforge.com/v1/mods/search"
@@ -92,7 +93,7 @@ func Versions(c *core.Cfg, log func(string)) (VersionList, error) {
 		}
 	}
 	var last error
-	for _, u := range []string{metaURL, metaURLB} {
+	for _, u := range []string{metaURL, metaURLB, metaURLC} {
 		b, err := down.Fetch(u, 8<<20)
 		if err != nil {
 			last = err
@@ -109,11 +110,27 @@ func Versions(c *core.Cfg, log func(string)) (VersionList, error) {
 			return out, nil
 		}
 	}
+	// 全部源都失败（含 BMCLAPI 镜像）：用过期的本地缓存兜底，列表永远能给出来
+	if b, err := os.ReadFile(cache); err == nil {
+		if v, e := jsn.Parse(b); e == nil {
+			if old := decodeList(v); len(old.Versions) > 0 {
+				log("在线清单不可用（" + errS(last) + "），已使用本地缓存")
+				return old, nil
+			}
+		}
+	}
 	if last == nil {
 		last = errors.New("版本清单为空")
 	}
 	log("版本清单获取失败：" + last.Error())
 	return out, last
+}
+
+func errS(e error) string {
+	if e == nil {
+		return "未知原因"
+	}
+	return e.Error()
 }
 
 func decodeList(v *jsn.Value) VersionList {

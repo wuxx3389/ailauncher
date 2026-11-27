@@ -72,6 +72,8 @@ public class MainActivity extends Activity {
     private String state = "{}";
     private String[] verList = new String[0];
     private String[] modList = new String[0];
+    private boolean verTried = false;   // 是否已请求过版本清单（防止空列表时无限重发 RPC）
+    private String verErr = "";         // 版本清单获取失败原因
     private String[][] searchList = new String[0][];
     private String[] srvList = new String[0];
     private String logText = "";
@@ -272,8 +274,26 @@ public class MainActivity extends Activity {
     private void pageVersions() {
         content.addView(title("版本 · " + verList.length + " 个 · 点击直接启动"));
         if (verList.length == 0) {
-            content.addView(dimLine("加载中…"));
-            rpc("Versions", "{}");
+            if (!verTried) {
+                verTried = true;
+                content.addView(dimLine("加载中…"));
+                rpc("Versions", "{}");
+            } else {
+                content.addView(dimLine("版本清单获取失败" + (verErr.isEmpty() ? "" : "：" + verErr)));
+                LinearLayout rp = panel();
+                Button rt = btn("重试", C_BLUE, C_TEXT);
+                rt.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        verTried = false;
+                        toast("重试中…");
+                        rpc("Versions", "{}");
+                        render();
+                    }
+                });
+                rp.addView(rt);
+                content.addView(rp);
+                content.addView(dimLine("提示：若多次失败，请检查网络后到「设置」切换下载源"));
+            }
             return;
         }
         int n = Math.min(verList.length, 150);
@@ -742,6 +762,8 @@ public class MainActivity extends Activity {
             verList = splitList(field(r, "list"));
             String rec = field(r, "rec");
             if (!rec.isEmpty()) curVer = rec;
+            verErr = verList.length == 0 ? field(r, "err") : "";
+            verTried = true;
         } else if (m.equals("Mods")) {
             modList = splitList(r);
         } else if (m.equals("Search")) {

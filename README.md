@@ -1,7 +1,15 @@
 # ailauncher v1.2
-> **v1.2 更新**：修复 Windows 版「先弹 cmd 黑框 + 主界面无响应」（`-H windowsgui` +
-> `runtime.LockOSThread`）；修复手机端所有请求返回 `{"err":"未知方法 "}`（方法名
-> 未进请求体）；**恢复模组搜索**，与精选推荐共存（双端）；版本升级 1.2。
+> **v1.2 更新（build 5）**：修复 Windows 版「先弹 cmd 黑框 + 主界面无响应」
+> （`-H windowsgui` + `runtime.LockOSThread`）；修复手机端所有请求返回
+> `{"err":"未知方法 "}`（方法名未进请求体）；**恢复模组搜索**，与精选推荐
+> 共存（双端）。
+>
+> **build 5 追加修复（手机端卡「加载中…」）**：
+> 1. 手机内核网络栈从「调系统 curl」改为 **Go 原生 net/http** —— 安卓上没有
+>    curl，此前版本/模组/服务器所有网络请求在手机上全部失败；
+> 2. 版本清单增加 **BMCLAPI 中国大陆镜像回退** + 本地缓存兜底，官方源不可达时
+>    列表照常显示；
+> 3. 手机版本页失败时显示具体原因和「重试」按钮，不再无限「加载中」。
 
 
 直连官方源的 Minecraft 启动器。桌面端单文件 **400–1022KB**，无任何中转服务器。
@@ -14,7 +22,7 @@
 
 ## 开源
 
-- 协议：[MIT](LICENSE)，欢迎 Star / Fork / PR
+- 协议：[GPL-3.0](LICENSE)，欢迎 Star / Fork / PR（二次开发请同样以 GPL-3.0 开源）
 - 发布到 GitHub / Gitee：
   ```bash
   git init && git add . && git commit -m "ailauncher v1.1"
