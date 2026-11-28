@@ -714,9 +714,17 @@ public class MainActivity extends Activity {
     private void rpc(final String m, final String body) {
         pool.execute(new Runnable() {
             public void run() {
+                String r;
                 try {
-                    apply(m, http(m, body));
-                } catch (Throwable ignored) { }
+                    r = http(m, body);
+                } catch (Throwable e) {
+                    // v1.2 build7：异常不再吞掉，页面必须能看到失败原因
+                    String msg = e.getMessage();
+                    if (msg == null || msg.isEmpty()) msg = e.toString();
+                    if (msg.length() > 160) msg = msg.substring(0, 160) + "…";
+                    r = "{\"err\":\"请求失败：" + msg.replace("\"", "'") + "\"}";
+                }
+                apply(m, r);
             }
         });
     }
@@ -729,7 +737,7 @@ public class MainActivity extends Activity {
         HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + PORT + "/").openConnection();
         c.setRequestMethod("POST");
         c.setConnectTimeout(5000);
-        c.setReadTimeout(60000);
+        c.setReadTimeout(120000);
         c.setDoOutput(true);
         c.setFixedLengthStreamingMode(data.length);
         c.setRequestProperty("Content-Type", "application/json");
